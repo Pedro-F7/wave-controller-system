@@ -1,0 +1,18 @@
+local ServerStorage = game:GetService("ServerStorage")
+local workspace = game.Workspace
+
+local EnemySpawner = {}
+
+function EnemySpawner.SpawnEnemy(position)
+    local enemyTemplate = ServerStorage:FindFirstChild("Enemy")
+    if not enemyTemplate then
+        warn("Enemy template não encontrado em ServerStorage!")
+        return
+    end
+
+    local enemy = enemyTemplate:Clone()
+    enemy.Position = position + Vector3.new(0, 3, 0) -- Spawn um pouco acima do chão
+    enemy.Parent = workspace
+end
+
+return EnemySpawner
