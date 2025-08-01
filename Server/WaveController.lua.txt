@@ -1,0 +1,50 @@
+local WaveController = {}
+WaveController.__index = WaveController
+
+-- Construtor
+function WaveController.new(enemySpawner, waveConfig)
+	local self = setmetatable({}, WaveController)
+	self.enemySpawner = enemySpawner
+	self.waveConfig = waveConfig
+	self.currentWave = 0
+	self.totalWaves = #waveConfig
+	self.onWaveStart = Instance.new("BindableEvent")
+	self.onWaveEnd = Instance.new("BindableEvent")
+	return self
+end
+
+-- Começa a próxima wave
+function WaveController:StartNextWave()
+	if self.currentWave >= self.totalWaves then
+		warn("Todas as waves foram concluídas.")
+		return
+	end
+
+	self.currentWave += 1
+	local waveData = self.waveConfig[self.currentWave]
+
+	print("Iniciando Wave", self.currentWave)
+	self.onWaveStart:Fire(self.currentWave)
+
+	for i = 1, waveData.enemyCount do
+		task.wait(waveData.spawnDelay or 1)
+		self.enemySpawner:SpawnEnemy(waveData.enemyType)
+	end
+
+	print("Wave", self.currentWave, "finalizada.")
+	self.onWaveEnd:Fire(self.currentWave)
+end
+
+-- Começa todas as waves sequencialmente
+function WaveController:StartAllWaves()
+	for i = self.currentWave + 1, self.totalWaves do
+		self:StartNextWave()
+		local delayBetweenWaves = self.waveConfig[i].delayAfter or 5
+		task.wait(delayBetweenWaves)
+	end
+end
+
+-- Eventos de sinalização
+function WaveController:GetWaveStartedSignal()
+	ret
+
